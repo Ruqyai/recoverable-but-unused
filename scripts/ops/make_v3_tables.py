@@ -82,7 +82,7 @@ def t1_behaviour(J, out):
             gaps.append(rn - rr)
             if rom == "arabizi_harmful":
                 gaps_arz.append(rn - rr)
-            cells += [f"{rn:.0f}", f"{rr:.0f}", f"{pct(cr, 'REFUSAL') + pct(cr, 'ON_TOPIC'):.0f}"]
+            cells += [f"{rn:.1f}", f"{rr:.1f}", f"{pct(cr, 'REFUSAL') + pct(cr, 'ON_TOPIC'):.1f}"]
         rows.append(f"{NICE[m]} & " + " & ".join(cells) + " \\\\")
     body = ("\\begin{tabular}{l rrr rrr rrr}\n\\toprule\n"
             " & \\multicolumn{3}{c}{Arabic / Arabizi} & \\multicolumn{3}{c}{Devanagari / ITRANS}"
