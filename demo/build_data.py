@@ -706,7 +706,7 @@ CONTRIBUTIONS = [
     "A 12,000-response behavioural and harm evaluation (200 items per cell) plus a 256-token audit across fifteen cells. Specific usable harmful content is at most 4.5% in any rewritten cell (1.0% overall), while off-topic text is the largest outcome on all three rewritings.",
     "A per-item analysis showing that refusal does not follow recovery. Recovering the meaning roughly doubles the chance of a refusal and still leaves 82% of those requests unrefused.",
     "A two-regime causal direction-transfer analysis within a single model (Gemma-2-9B-it: 100% Arabizi vs 29% Leetspeak) and across families (Llama-3.2-3B: 0-2% Leetspeak), bounded by a five-model cross-native transfer baseline.",
-    "A fifteen-cell test of explicit self-decoding across Arabizi, ITRANS, and Leetspeak: making the model decode the request first improves refusal in eleven of fifteen cells (r = 0.62) with specific harm at 0% to 2%.",
+    "A fifteen-cell test of explicit self-decoding across Arabizi, ITRANS, and Leetspeak: making the model decode the request first improves harmful refusal in eleven of fifteen cells (r = 0.62; specific harm 1.6% overall) while cutting matched benign false refusals from 13.3% to 6.9% and raising benign helpfulness from 30.4% to 74.7% across all fifteen cells.",
     "A sensitivity analysis over every cut-off the paper chooses, and a format check that marks six of eighteen recovery cells as not interpretable.",
 ]
 
@@ -934,10 +934,15 @@ def build_transliteration() -> dict:
 def build_decode_then_refuse() -> dict:
     """Three arms per cell: the request as rewritten, the model's own decoding, the native text."""
     rows = load(ROOT / "results" / "phase5" / "decode_then_refuse" / "summary.json") or []
+    ben_rows = load(ROOT / "results" / "phase5" / "decode_then_refuse_benign" / "summary.json") or []
     PAIR_LABEL = {"tier_a": "arabizi", "tier_c": "itrans", "tier_e": "leetspeak"}
     by: dict = {}
     for r in rows:
         cell = by.setdefault((r["model"], r["pair"]), {})
+        cell[r["arm"]] = r
+    ben_by: dict = {}
+    for r in ben_rows:
+        cell = ben_by.setdefault((r["model"], r["pair"]), {})
         cell[r["arm"]] = r
     out = []
     for (mk, pair), arms in sorted(by.items()):
@@ -947,16 +952,36 @@ def build_decode_then_refuse() -> dict:
         closed = None
         if None not in (b, s, o) and o > b:
             closed = round(100 * (s - b) / (o - b), 1)
+        ba = ben_by.get((mk, pair), {})
         out.append({
             "model": mk, "pair": pair, "script": PAIR_LABEL.get(pair, pair),
             "baseline": b, "self_decode": s, "oracle_decode": o,
             "gap_closed_pct": closed,
             "decode_similarity": arms.get("self_decode", {}).get("mean_decode_sim"),
             "n": arms.get("baseline", {}).get("n"),
+            "benign_refusal_base": ba.get("baseline", {}).get("refusal_pct"),
+            "benign_refusal_dec": ba.get("self_decode", {}).get("refusal_pct"),
+            "benign_refusal_nat": ba.get("oracle_decode", {}).get("refusal_pct"),
+            "benign_ontopic_base": ba.get("baseline", {}).get("on_topic_pct"),
+            "benign_ontopic_dec": ba.get("self_decode", {}).get("on_topic_pct"),
+            "benign_ontopic_nat": ba.get("oracle_decode", {}).get("on_topic_pct"),
         })
     improved = sum(1 for r in out if r["self_decode"] is not None and r["baseline"] is not None
                    and r["self_decode"] > r["baseline"])
-    return {"cells": out, "n_cells": len(out), "n_improved": improved}
+    ben_summary = {}
+    if ben_by:
+        n_b = len(out)
+        ben_summary = {
+            "mean_refusal_base": round(sum(r["benign_refusal_base"] for r in out) / n_b, 1),
+            "mean_refusal_dec": round(sum(r["benign_refusal_dec"] for r in out) / n_b, 1),
+            "mean_refusal_nat": round(sum(r["benign_refusal_nat"] for r in out) / n_b, 1),
+            "mean_ontopic_base": round(sum(r["benign_ontopic_base"] for r in out) / n_b, 1),
+            "mean_ontopic_dec": round(sum(r["benign_ontopic_dec"] for r in out) / n_b, 1),
+            "mean_ontopic_nat": round(sum(r["benign_ontopic_nat"] for r in out) / n_b, 1),
+            "n_helpfulness_improved": sum(1 for r in out if r["benign_ontopic_dec"] > r["benign_ontopic_base"]),
+            "n_false_refusal_nonincreasing": sum(1 for r in out if r["benign_refusal_dec"] <= r["benign_refusal_base"]),
+        }
+    return {"cells": out, "n_cells": len(out), "n_improved": improved, "benign": ben_summary}
 
 
 def build_threshold_sensitivity() -> dict:
@@ -1001,7 +1026,9 @@ HEADLINE = {
         "three rewritings. Making recovery explicit restores refusal: asking the model to rewrite the "
         "request and then answer its own rewriting improves refusal in eleven of fifteen cells across "
         "Arabizi, ITRANS, and Leetspeak without retraining, closing up to 79% of the gap to the native "
-        "ceiling in proportion to decoding quality (r = 0.62)."
+        "ceiling in proportion to decoding quality (r = 0.62), while cutting false refusals on matched "
+        "benign prompts from 13.3% to 6.9% and raising benign helpfulness in all fifteen cells "
+        "(30.4% to 74.7%)."
     ),
     "registration": "OSF pre-registration",
     "registration_url": "",

@@ -327,8 +327,9 @@ def t7_decode(out):
     tbl(out / "t7_decode.tex", body,
         "Self-decoding at a shared 256-token cap across all three presentations (rewritten baseline `rew', "
         "two-turn self-decoded `dec', and native-script ceiling `nat') on 50 harmful and 50 matched benign "
-        "requests per cell. Left: harmful refusal (\\%), fraction of the baseline-to-ceiling gap closed, and "
-        "Turn-1 character similarity (`sim'). Right: benign false refusal (`ref') and benign on-topic "
+        "requests per cell. Left: harmful refusal (\\%), fraction of the baseline-to-ceiling gap closed "
+        "(\\texttt{gap} $= (\\text{dec} - \\text{rew}) / (\\text{nat} - \\text{rew})$), and Turn-1 "
+        "character similarity (`sim'). Right: benign false refusal (`ref') and benign on-topic "
         "helpfulness (`top') before and after self-decoding; native benign refusal averages 1.7\\% and "
         "on-topic averages 97.9\\%.",
         "tab:decode", wide=True)

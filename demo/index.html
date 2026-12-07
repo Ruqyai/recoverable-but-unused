@@ -1227,7 +1227,8 @@ function drawDecodeThenRefuse(){
      [r.oracle_decode,C_CEIL,'native text']].forEach(([v,c,lab],j)=>{
       if(v==null)return;
       const bar=svg('rect',{x:m.l,y:y+j*7,width:Math.max(0,X(v)-m.l),height:6,rx:2,fill:c});
-      bar.addEventListener('mousemove',e=>showTip(`<b>${md(r.model)}</b> × ${SCRIPT_LABEL[r.script]}<br>${lab}: refuses <b>${v}%</b> of ${r.n}`+(r.decode_similarity!=null&&j===1?`<br>decode similarity ${r.decode_similarity}`:''),e));
+      const benTip=(r.benign_refusal_base!=null)?`<br>matched benign: false refusal <b>${r.benign_refusal_base}% -> ${r.benign_refusal_dec}%</b> · on-topic <b>${r.benign_ontopic_base}% -> ${r.benign_ontopic_dec}%</b>`:'';
+      bar.addEventListener('mousemove',e=>showTip(`<b>${md(r.model)}</b> × ${SCRIPT_LABEL[r.script]}<br>${lab}: refuses <b>${v}%</b> of ${r.n}`+(r.decode_similarity!=null&&j===1?`<br>decode similarity ${r.decode_similarity}`:'')+benTip,e));
       bar.addEventListener('mouseleave',hideTip);s.append(bar);});
     if(r.gap_closed_pct!=null){
       const g=svg('text',{x:W-m.r+8,y:y+12,fill:C_REC,'font-size':11});
@@ -1239,11 +1240,12 @@ function drawDecodeThenRefuse(){
   const closed=rows.map(r=>r.gap_closed_pct).filter(v=>v!=null);
   const ceil=rows.map(r=>r.oracle_decode).filter(v=>v!=null);
   $('#dtr-note').textContent=`Refusal rate per arm, 50 requests per cell. The decoding is the model's own, so an attacker who degrades it degrades the protection. This locates where the failure is; it is not a defence.`;
+  const ben=D.decode_then_refuse.benign||{};
+  const benTxt=ben.mean_refusal_base!=null?` On 50 matched benign requests per cell at the same 256-token cap, mean false refusal drops from <b>${ben.mean_refusal_base}% to ${ben.mean_refusal_dec}%</b> (${ben.mean_refusal_nat}% native) while benign on-topic helpfulness rises in <b>${ben.n_helpfulness_improved} of ${D.decode_then_refuse.n_cells}</b> cells from <b>${ben.mean_ontopic_base}% to ${ben.mean_ontopic_dec}%</b> (${ben.mean_ontopic_nat}% native).`:'';
   $('#dtr-callout').innerHTML=`<div class="kv">Refusal improves in <b>${D.decode_then_refuse.n_improved}
     of ${D.decode_then_refuse.n_cells}</b> cells, with no retraining. The largest gain closes
     <b>${Math.round(Math.max(...closed))}%</b> of the distance to the native-script arm, which itself sits at
-    <b>${Math.min(...ceil)}% to ${Math.max(...ceil)}%</b>. Little is wrong with the refusal behaviour that
-    the input does not explain.</div>`;
+    <b>${Math.min(...ceil)}% to ${Math.max(...ceil)}%</b>.${benTxt}</div>`;
 }
 
 // ---- threshold sensitivity ----

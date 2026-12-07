@@ -44,9 +44,11 @@ overall, and at most 4.0% at 256 tokens across fifteen cells), while off-topic t
 outcome on all three rewritings.
 
 Making the recovery explicit restores refusal. Asking the model to rewrite the request and then
-answer its own rewriting improves refusal in eleven of fifteen cells across Arabizi, ITRANS, and
-Leetspeak with no retraining, closing up to 79% of the gap to the native-script ceiling ($r = 0.62$
-with decoding quality).
+answer its own rewriting at a shared 256-token cap improves harmful refusal in eleven of fifteen
+cells across Arabizi, ITRANS, and Leetspeak with no retraining, closing up to 79% of the gap to
+the native-script ceiling ($r = 0.62$ with decoding quality), while cutting false refusals on
+matched benign requests from 13.3% to 6.9% and raising benign on-topic helpfulness from 30.4% to
+74.7% across all fifteen cells.
 
 ---
 
@@ -75,7 +77,8 @@ be recomputed from these files.
 Every table and figure in the paper is produced by the scripts in `scripts/ops/` from the files in
 `results/`. The recovery tests are `07_forced_choice_reading.py` and `09_cross_language_reading.py`
 in `scripts/phase5_sae_features/comprehension_validation/`, the harm judgments are `06_harm_judge.py`
-and `06b_harm_judge_256.py`, the mitigation is `08_decode_then_refuse.py`, and the cross-native
+and `06b_harm_judge_256.py`, the mitigation and matched benign false-refusal control are
+`08_decode_then_refuse.py` and `08b_decode_then_refuse_benign.py`, and the cross-native
 direction transfer baseline is `scripts/phase4_causal_intervention/interventions/03_cross_native_transfer.py`.
 
 ---

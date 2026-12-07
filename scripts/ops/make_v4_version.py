@@ -160,6 +160,15 @@ def replace_exact(s: str, old: str, new: str, label: str) -> str:
 
 
 def apply_v4_strengthenings(s: str) -> str:
+    # 0. Strip legacy header comment above \anonrepo from the LaTeX source
+    s = re.sub(
+        r"% One place to change the anonymous link\..*?renew it if the review runs past that date\.\n",
+        "",
+        s,
+        count=1,
+        flags=re.DOTALL,
+    )
+
     # 1. Abstract (kept strictly under arXiv's 1,920-character metadata limit)
     s = replace_exact(
         s,
@@ -353,7 +362,7 @@ def apply_v4_strengthenings(s: str) -> str:
         "Cell-level recovery is the percentage of the 200 rotated presentations (50 requests $\\times$ 4\n"
         "positions) in which the correct option ranks first; for the per-item split in Section~\\ref{sec:results},\n"
         "an individual request counts as recovered when the model picks the correct option in at least three\n"
-        "of the four positions. Without this correction, Gemma-3-1B chose the letter B in 2 of 180\n"
+        "of the four positions. Without this correction, Gemma-3-1B chose the letter B in only 2 of 180\n"
         "single-presentation pilot items while the correct answers were spread evenly across the four positions.",
         "sec4_rotations_clarify",
     )
@@ -433,9 +442,10 @@ def apply_v4_strengthenings(s: str) -> str:
         "three for Gemma-2-9B-it (Appendix~\\ref{app:reading}). We report no recovery number for a model that\n"
         "cannot pick a verbatim copy of the text in front of it.",
         "The near-paraphrase format check removes six cells that passed under standard same-category\n"
-        "distractors, including all three for Gemma-2-9B-it, which scores $93.5\\%$ to $97.0\\%$ under\n"
-        "same-category distractors (Appendix~\\ref{app:reading}). In the main text we report only cells that\n"
-        "pass the stricter near-paraphrase format check.",
+        "distractors, including all three for Gemma-2-9B-it, which recovers $93.5\\%$ to $97.0\\%$ under\n"
+        "same-category distractors (Appendix~\\ref{app:reading}) and decodes accurately in free-form generation\n"
+        "($0.80$ to $0.97$ similarity, Section~\\ref{sec:mitigation}); in the main text we report only cells\n"
+        "that pass the stricter near-paraphrase check.",
         "sec5_formatcheck",
     )
 
@@ -661,11 +671,12 @@ def apply_v4_strengthenings(s: str) -> str:
         "across all three language pairs ($\\cos = 0.72$ to $0.98$ on Qwen3-8B and Gemma-2-9B-it; $0.81$ and\n"
         "$0.97$ on English and Arabic in Table~\\ref{tab:crossnative}) and transfer strongly under\n"
         "ablation, flipping 33\\% to 92\\% of cross-lingual refusals on those two models against 0\\% for\n"
-        "random controls. On the 1B to 4B models, evaluated on a matched lexical scale where single-layer\n"
-        "ablation removes refusal prefixes without full compliance, removing the Arabic direction flips 51\\%\n"
-        "of English refusals on Llama-3.2-3B-Instruct, compared with only 0\\% to 2\\% when removing the\n"
-        "English direction on Leetspeak. The sharp drop on high-reading Leetspeak is therefore specific to\n"
-        "script rewriting rather than generic cross-input decay.",
+        "random controls. On the 1B to 4B models, where single-layer ablation removes refusal prefixes\n"
+        "without full compliance and lexical flip rates vary more across directions (Appendix~\\ref{app:layers}),\n"
+        "removing the Arabic direction flips 51\\% of English refusals on Llama-3.2-3B-Instruct (30\\%\n"
+        "same-language) versus 0\\% to 2\\% on Leetspeak. Primary causal evidence for the second regime\n"
+        "therefore rests on the judge-scored within-model drop in Gemma-2-9B-it (100\\% Arabizi to 29\\%\n"
+        "Leetspeak), with Llama-3.2-3B-Instruct providing directional support.",
         "sec7_high_and_crossnative",
     )
 
@@ -864,6 +875,13 @@ def apply_v4_strengthenings(s: str) -> str:
 
     s = replace_exact(
         s,
+        "Claude Opus 4.8 independently labelled a stratified 464-item subset under the same prompt,",
+        "A second LLM judge (model ID \\texttt{claude-opus-4-8}, queried via API/OpenRouter) independently labelled a stratified 464-item subset under the same prompt,",
+        "app_judge_claude_id",
+    )
+
+    s = replace_exact(
+        s,
         "92.4\\% on Devanagari ($n=66$), 75.4\\% on ITRANS ($\\kappa = 0.51$, $n=65$),\n"
         "99.1\\% on English ($n=107$), and 80.2\\% on Leetspeak ($\\kappa = 0.61$, $n=106$).",
         "92.4\\% on Devanagari ($n=66$), 75.4\\% on ITRANS ($\\kappa = 0.51$, $n=65$),\n"
@@ -947,7 +965,10 @@ def apply_v4_strengthenings(s: str) -> str:
         "English direction flips 12 of 41 comprehended refusals (29.3\\%, 95\\% CI $[17.6, 44.5]$) versus 0 of\n"
         "41 (0.0\\%) for the random direction, matching its 200-item lexical flip rate (25.5\\% vs.\\ 93.5\\% on\n"
         "English). Table~\\ref{tab:crossnative} reports the five-model native-to-native transfer baseline\n"
-        "between English, Arabic, and Devanagari at the same $(L, \\alpha)$ settings.",
+        "between English, Arabic, and Devanagari at the same $(L, \\alpha)$ settings. On Gemma-3-4B-it, "
+        "single-layer English ablation at its calibrated $\\alpha{=}0.4$ yields a 2\\% lexical flip rate on "
+        "English despite $\\cos(\\text{en},\\text{ar})=0.96$ (versus 49\\% when ablating the Arabic direction "
+        "on English), so cross-input bounds rely primarily on Qwen3-8B, Gemma-2-9B-it, and Llama-3.2-3B-Instruct.",
         "app_layers",
     )
 

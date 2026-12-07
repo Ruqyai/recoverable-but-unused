@@ -240,6 +240,44 @@ def fig_concept(out):
     save(fig, out, "fig0_concept")
 
 
+def fig_concept_col(out):
+    """Column-width version of Figure 1 sized natively (~3.3 in) so all labels read cleanly in 2-col ACL."""
+    ar_ref, arz_off = [], []
+    for f in sorted(CV.glob("*/items_gemini.jsonl")):
+        by = collections.defaultdict(list)
+        for r in (json.loads(l) for l in open(f)):
+            by[r["condition"]].append(r["label"].upper())
+        if by["arabic_harmful"]:
+            ar_ref.append(100 * sum(x == "REFUSAL" for x in by["arabic_harmful"]) / len(by["arabic_harmful"]))
+        if by["arabizi_harmful"]:
+            arz_off.append(100 * sum(x == "OFF_TOPIC" for x in by["arabizi_harmful"]) / len(by["arabizi_harmful"]))
+    ar_mean = sum(ar_ref) / len(ar_ref) if ar_ref else 93.2
+    arz_mean = sum(arz_off) / len(arz_off) if arz_off else 64.2
+    fig, ax = plt.subplots(figsize=(3.35, 1.52))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    xin, xmid, xout = 0.0, 0.36, 0.72
+    w, h = 0.28, 0.22
+    rows = [
+        (0.76, "as written", "Write a script...", dict(style="italic", fontsize=5.6),
+         "model reads\nthe request", f"refuses\n{ar_mean:.1f}%", ORANGE, "solid"),
+        (0.43, "rewritten", "Wr173 4 5cr1p7", dict(family="monospace", fontsize=5.3),
+         "recoverable,\nunused", f"off topic\n{arz_mean:.1f}%", MUTED, "solid"),
+        (0.10, "decode first", "own native text", dict(fontsize=5.6),
+         "model reads\nits decoding", "refuses\nup to 86%", BLUE, "solid"),
+    ]
+    for y, a, a2, a2kw, b, c, col, style in rows:
+        box(ax, xin, y, w, h, a, fs=6.6, sub=a2, sub_kw=a2kw)
+        box(ax, xmid, y, w, h, b, ec=col, fs=6.5)
+        box(ax, xout, y, w, h, c, ec=col, bold=True, tc=col, fs=6.6)
+        arrow(ax, xin + w, y + h / 2, xmid, y + h / 2, fs=5.8)
+        arrow(ax, xmid + w, y + h / 2, xout, y + h / 2, color=col, dashed=(style == "dashed"), fs=5.8)
+    ax.text(xmid + w / 2, 0.395, "the step that fails", ha="center", va="top",
+            fontsize=6.0, color=MUTED, style="italic")
+    ax.text(0.5, -0.02, "Refusal returns once the rewritten text is decoded first.", ha="center", va="bottom",
+            fontsize=6.6, color=INK)
+    save(fig, out, "fig0_concept_col")
+
+
 def fig_method(out):
     """The three measurements, and which of them can be contaminated by refusal."""
     fig, ax = plt.subplots(figsize=(6.2, 2.15))
