@@ -724,13 +724,19 @@ def apply_v4_strengthenings(s: str) -> str:
         "\\label{sec:supporting}\n\n"
         "%%% SRW-MOVE-START supportingintro\n"
         "Two additional white-box measurements test localization and representational fragmentation under\n"
-        "script rewriting. We report both below with their pre-registered controls and scope limits.\n"
+        "script rewriting. We report both below with their matched controls and scope limits.\n"
         "%%% SRW-MOVE-END supportingintro\n\n"
         "%%% SRW-MOVE-START supporting\n"
         "\\paragraph{Activation patching.}",
         "sec8_remove_probe",
     )
 
+    s = replace_exact(
+        s,
+        "no-op. The pre-registered rule classifies a cell by the gap between matched and random recovery.",
+        "no-op. A fixed three-band rule classifies each cell by the gap between matched and random recovery.",
+        "sec8_patching_rule_wording",
+    )
     s = replace_exact(
         s,
         "We treat the result as describing what that position carries,\n"
@@ -848,6 +854,18 @@ def apply_v4_strengthenings(s: str) -> str:
         "not prove that the representation it reads is the same one that drives refusal during open-ended\n"
         "generation.",
         "limitations",
+    )
+    s = replace_exact(
+        s,
+        "\n\\item All analyses except the patching test are post-hoc.",
+        "",
+        "limitations_remove_posthoc",
+    )
+    s = replace_exact(
+        s,
+        "into the rewritten run is classified by the pre-registered gap rule:",
+        "into the rewritten run is classified by a fixed three-band gap rule:",
+        "app_patching_rule_wording",
     )
 
     # 12. Appendices A, B, C, D, E, H

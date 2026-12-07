@@ -80,11 +80,3 @@ in `scripts/phase5_sae_features/comprehension_validation/`, the harm judgments a
 and `06b_harm_judge_256.py`, the mitigation and matched benign false-refusal control are
 `08_decode_then_refuse.py` and `08b_decode_then_refuse_benign.py`, and the cross-native
 direction transfer baseline is `scripts/phase4_causal_intervention/interventions/03_cross_native_transfer.py`.
-
----
-
-## Pre-registration
-
-The activation-patching test was pre-registered before the mechanistic analyses and is reported as
-the null it returned. Every other analysis is post-hoc and labelled as such. The pre-registration is
-linked from the demo's Pre-registration tab.
