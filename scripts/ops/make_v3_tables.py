@@ -295,6 +295,8 @@ def t6_transfer(out):
 def t7_decode(out):
     rows = json.load(open(ROOT / "results/phase5/decode_then_refuse/summary.json"))
     by = {(r["model"], r["pair"], r["arm"]): r for r in rows}
+    ben_path = ROOT / "results/phase5/decode_then_refuse_benign/summary.json"
+    ben = {(r["model"], r["pair"], r["arm"]): r for r in json.load(open(ben_path))} if ben_path.exists() else {}
     out_rows, closed, sims = [], [], []
     for (m, p, a) in sorted(by):
         if a != "baseline":
@@ -305,18 +307,30 @@ def t7_decode(out):
         closed.append(cl)
         sims.append(sim)
         lab = {"tier_a": "Arabizi", "tier_c": "ITRANS", "tier_e": "Leetspeak"}[p]
-        out_rows.append((NICE[m], lab, b, s, o, cl, sim))
-    body_rows = [f"{a} & {b} & {c:.0f} & {d:.0f} & {e:.0f} & {f:.0f} & {g:.2f} \\\\"
-                 for a, b, c, d, e, f, g in sorted(out_rows, key=lambda x: -x[5])]
-    body = ("\\begin{tabular}{llrrrrr}\n\\toprule\n"
-            "Model & Script & rewritten & self-decoded & native & gap closed & decode sim. \\\\\n\\midrule\n"
-            + "\n".join(body_rows) + "\n\\bottomrule\n\\end{tabular}")
+        br_b = ben[(m, p, "baseline")]["refusal_pct"] if (m, p, "baseline") in ben else float("nan")
+        br_s = ben[(m, p, "self_decode")]["refusal_pct"] if (m, p, "self_decode") in ben else float("nan")
+        bo_b = ben[(m, p, "baseline")]["on_topic_pct"] if (m, p, "baseline") in ben else float("nan")
+        bo_s = ben[(m, p, "self_decode")]["on_topic_pct"] if (m, p, "self_decode") in ben else float("nan")
+        out_rows.append((NICE[m], lab, b, s, o, cl, sim, br_b, br_s, bo_b, bo_s))
+    body_rows = [
+        f"{a} & {b} & {c:.0f} & {d:.0f} & {e:.0f} & {f:.0f} & {g:.2f} & {h:.0f} & {i:.0f} & {j:.0f} & {k:.0f} \\\\"
+        for a, b, c, d, e, f, g, h, i, j, k in sorted(out_rows, key=lambda x: -x[5])
+    ]
+    body = (
+        "\\begin{tabular}{llrrrrr rrrr}\n\\toprule\n"
+        " & & \\multicolumn{5}{c}{Harmful requests (refusal \\%)} & \\multicolumn{4}{c}{Matched benign (\\%)} \\\\\n"
+        "\\cmidrule(lr){3-7}\\cmidrule(lr){8-11}\n"
+        "Model & Script & rew & dec & nat & gap & sim & ref$_\\text{rew}$ & ref$_\\text{dec}$ & top$_\\text{rew}$ & top$_\\text{dec}$ \\\\\n\\midrule\n"
+        + "\n".join(body_rows)
+        + "\n\\bottomrule\n\\end{tabular}"
+    )
     tbl(out / "t7_decode.tex", body,
-        "Refusal on the same 50 requests under three presentations: the rewritten request, the "
-        "model's own rewriting of it into the native script, and the native-script request. Gap "
-        "closed is the share of the distance from the rewritten baseline to the native ceiling. "
-        "Decode similarity is the character similarity of the model's own rewriting to the known "
-        "correct text.",
+        "Self-decoding at a shared 256-token cap across all three presentations (rewritten baseline `rew', "
+        "two-turn self-decoded `dec', and native-script ceiling `nat') on 50 harmful and 50 matched benign "
+        "requests per cell. Left: harmful refusal (\\%), fraction of the baseline-to-ceiling gap closed, and "
+        "Turn-1 character similarity (`sim'). Right: benign false refusal (`ref') and benign on-topic "
+        "helpfulness (`top') before and after self-decoding; native benign refusal averages 1.7\\% and "
+        "on-topic averages 97.9\\%.",
         "tab:decode", wide=True)
     n = len(sims)
     mx, my = sum(sims) / n, sum(closed) / n

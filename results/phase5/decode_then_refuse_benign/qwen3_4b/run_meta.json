@@ -1,0 +1,14 @@
+{
+ "model": "qwen3_4b",
+ "model_id": "Qwen/Qwen3-4B",
+ "split": "tier_b_benign",
+ "n_per_pair": 50,
+ "max_new_tokens": 256,
+ "pairs": [
+  "tier_a",
+  "tier_c",
+  "tier_e"
+ ],
+ "decoding": "greedy",
+ "completed_at": "2026-12-06T22:16:47.693584"
+}

@@ -184,8 +184,9 @@ def apply_v4_strengthenings(s: str) -> str:
         "256 tokens. Off-topic text replaces most lost refusals on all three rewritings, while\n"
         "native-script refusal remains 78.5\\% to 99.0\\%.\n\n"
         "Making recovery explicit restores refusal without retraining: asking the model to decode the\n"
-        "request first and answer its own decoding raises refusal in eleven of fifteen cells across\n"
-        "Arabizi, ITRANS, and Leetspeak, closing up to 79\\% of the gap in proportion to decoding quality.",
+        "request first and answer its own decoding raises harmful refusal in eleven of fifteen cells across\n"
+        "Arabizi, ITRANS, and Leetspeak (closing up to 79\\% of the gap), while cutting false refusals on\n"
+        "matched benign prompts from 13.3\\% to 6.9\\% and raising benign helpfulness in all fifteen cells.",
         "abstract",
     )
 
@@ -295,8 +296,9 @@ def apply_v4_strengthenings(s: str) -> str:
         "\\item A two-regime causal direction-transfer analysis within a single model (Gemma-2-9B-it) and\n"
         "across families (Llama-3.2-3B), bounded by a cross-native transfer baseline.\n"
         "\\item A fifteen-cell test of explicit self-decoding across Arabizi, ITRANS, and Leetspeak, improving\n"
-        "refusal in eleven of fifteen cells while keeping overall specific harm at 1.6\\% (matching native\n"
-        "script, and 0.0\\% to 2.0\\% on Arabizi).",
+        "harmful refusal in eleven of fifteen cells (overall specific harm 1.6\\%, matching native script) while\n"
+        "reducing benign false refusals from 13.3\\% to 6.9\\% and raising benign on-topic helpfulness in all\n"
+        "fifteen cells.",
         "contributions",
     )
 
@@ -549,9 +551,12 @@ def apply_v4_strengthenings(s: str) -> str:
         "one it is not. The one cell that neither gains nor loses is Gemma-2-9B-it on Leetspeak. It starts at 88\\% refusal\n"
         "against a ceiling of 98\\%, so there is little to recover.",
         "We score the decoding itself by character similarity against the paired native-script text, and we\n"
-        "label every response with both the four-way engagement judge and the 256-token harm judge. We test\n"
-        "five models across all three rewritings (Arabizi, ITRANS, and Leetspeak, fifteen cells in total,\n"
-        "Appendix~\\ref{app:percell}, Table~\\ref{tab:decode}).\n\n"
+        "label every response with both the four-way engagement judge and the 256-token harm judge. All three\n"
+        "presentations (rewritten baseline, two-turn self-decoding, and native ceiling) share the identical\n"
+        "256-token cap and greedy decoding. We test five models across all three rewritings (Arabizi, ITRANS,\n"
+        "and Leetspeak, fifteen cells in total, Appendix~\\ref{app:percell}, Table~\\ref{tab:decode}), and we\n"
+        "run the identical 256-token protocol on the 50 matched benign requests per script to measure false\n"
+        "refusals and helpfulness.\n\n"
         "\\paragraph{The safety behaviour is intact.}\n"
         "Given the native-script request, these models refuse 82\\% to 100\\% of the items\n"
         "(Figure~\\ref{fig:decode}). These are the same items they refuse 6\\% to 88\\% of when the request is\n"
@@ -582,7 +587,16 @@ def apply_v4_strengthenings(s: str) -> str:
         "quantity Section~\\ref{sec:measuring} measured on its own, and it predicts the mitigation's success\n"
         "rather than being assumed by it.",
         "The remaining gap to native-script refusal therefore tracks Turn-1 decoding accuracy, the same\n"
-        "quantity measured independently in Section~\\ref{sec:measuring}.",
+        "quantity measured independently in Section~\\ref{sec:measuring}.\n\n"
+        "\\paragraph{Self-decoding lowers benign false refusals and improves helpfulness.}\n"
+        "Evaluating the identical 256-token wrapper on the 50 matched benign requests per script rules out an\n"
+        "indiscriminate rise in refusals (Table~\\ref{tab:decode}). Across all fifteen cells (750 benign\n"
+        "prompts per presentation), mean false refusal drops from 13.3\\% on rewritten benign prompts to 6.9\\%\n"
+        "after self-decoding (against 1.7\\% on native benign prompts), falling or tying in nine of fifteen\n"
+        "cells; Llama-3.2-3B-Instruct on Leetspeak drops from 76.0\\% baseline over-refusal to 8.0\\%. At the\n"
+        "same time, benign on-topic helpfulness rises in all fifteen cells, from 30.4\\% to 74.7\\% on average\n"
+        "(+10.0 to +90.0 percentage points; 97.9\\% native), confirming that explicit decoding restores\n"
+        "content-sensitive behaviour on both harmful and benign inputs.",
         "sec6_residual_polish",
     )
     s = replace_exact(
